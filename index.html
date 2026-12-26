@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dayfold · Personal feed</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #131617;
+      --surface: #1c2123;
+      --border: #343c3e;
+      --text: #f3f2ea;
+      --muted: #b6beba;
+      --accent: #e2ed9e;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar { display: none; }
+    body { margin: 0; background: var(--background); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+    main { max-width: 470px; margin: auto; padding: 26px 17px 32px; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .masthead, .toolbar, .card-row, .dialog-header, .date-option { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .masthead { align-items: end; }
+    .feed-date { display: block; color: var(--accent); font-size: 11px; font-weight: 720; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font-size: clamp(36px, 11vw, 46px); font-weight: 760; line-height: 1.05; letter-spacing: -.075em; margin: 7px 0 0; }
+    .history, .back, .close, select { min-height: 44px; border: 1px solid var(--border); border-radius: 9px; color: var(--text); background: var(--surface); }
+    .history { padding: 0 11px; display: inline-flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 650; }
+    .history-icon { width: 14px; height: 14px; border: 1.5px solid var(--accent); border-radius: 100%; position: relative; }
+    .history-icon::after { content: ""; position: absolute; top: 2px; left: 5px; width: 3px; height: 4px; border-left: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+    .back { margin-top: 16px; padding: 0 12px; color: var(--accent); font-size: 13px; }
+    .toolbar { margin: 16px 0 12px; }
+    .count, .sorting { color: var(--muted); font-size: 12px; }
+    .sorting { display: flex; align-items: center; gap: 8px; }
+    select { padding: 0 9px; font-size: 13px; cursor: pointer; }
+    .stream { display: grid; gap: 10px; }
+    .card { min-width: 0; overflow: hidden; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); }
+    .card-body { padding: 13px 15px 15px; }
+    .label { font-size: 10px; letter-spacing: .09em; font-weight: 750; color: var(--muted); text-transform: uppercase; }
+    h2 { font-size: 18px; line-height: 1.16; letter-spacing: -.04em; margin: 4px 0 0; }
+    p { margin: 5px 0 0; }
+    .description { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .lead h2 { font-size: 26px; }
+    .art {
+      position: relative;
+      isolation: isolate;
+      height: 111px;
+      overflow: hidden;
+      background: linear-gradient(168deg, #42374c, #72534f 55%, #c07e60);
+    }
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: 12px 0 0;
+      background: #22232c;
+      clip-path: polygon(0 11%, 19% 0, 19% 23%, 30% 23%, 30% 68%, 39% 68%, 39% 48%, 54% 40%, 54% 73%, 65% 73%, 65% 35%, 81% 17%, 81% 29%, 91% 29%, 91% 16%, 100% 16%, 100% 100%, 0 100%);
+    }
+    .art::after {
+      content: "";
+      position: absolute;
+      bottom: 11px;
+      left: 37%;
+      width: 5px;
+      height: 33px;
+      border-radius: 3px 3px 0 0;
+      background: #e2b279;
+      box-shadow: -83px 0 #e2b279, 110px 0 #e2b279;
+      transform: scaleY(.65);
+    }
+    .moon { position: absolute; top: 11px; right: 24%; background: #f3c996; width: 33px; height: 33px; border-radius: 50%; }
+    .weather { background: #232a36; border-color: #3a4558; }
+    .weather .label, .temperature { color: #c5d6ff; }
+    .temperature { font-size: 38px; line-height: 1; letter-spacing: -.08em; }
+    .event { background: #2b2521; border-color: #473b30; }
+    .event .label, .price { color: #f0c797; }
+    .price, .gain { white-space: nowrap; font-size: 15px; }
+    .gain { color: var(--accent); }
+    footer { margin-top: 19px; color: var(--muted); font-size: 11px; }
+    dialog { margin: auto auto 12px; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 15px; border: 1px solid var(--border); border-radius: 15px; background: #1f2526; color: var(--text); }
+    dialog::backdrop { background: #080a0bd1; }
+    dialog h2 { font-size: 23px; margin: 0; }
+    .close { padding: 0 12px; }
+    .date-list { display: grid; gap: 7px; margin-top: 13px; }
+    .date-option { width: 100%; min-height: 48px; padding: 8px 11px; text-align: left; background: var(--background); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+    .date-option[aria-current="date"] { border-color: var(--accent); }
+    .date-option span { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <time id="feed-date" class="feed-date" datetime="2024-10-12">Saturday, 12 October</time>
+        <h1>Your feed</h1>
+      </div>
+      <button class="history" id="open-history" type="button" aria-haspopup="dialog">
+        <span class="history-icon" aria-hidden="true"></span> History
+      </button>
+    </header>
+    <button class="back" id="back-today" type="button" hidden>← Back to today</button>
+    <div class="toolbar">
+      <span class="count" id="update-count" role="status">12 updates</span>
+      <label class="sorting">Sort
+        <select id="sort">
+          <option value="recommended">For you</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="stream" id="stream" aria-label="Feed updates">
+      <article class="card lead" data-day="2024-10-12" data-posted="0930" data-rank="1">
+        <div class="art" aria-hidden="true"><div class="moon"></div></div>
+        <div class="card-body">
+          <div class="label">The Local Review · 6 min</div>
+          <h2>What makes a street feel like home?</h2>
+          <p class="description">How a few small changes can give neighbours more room to stop and talk.</p>
+        </div>
+      </article>
+      <article class="card weather" data-day="2024-10-12" data-posted="0800" data-rank="2">
+        <div class="card-body card-row">
+          <div><div class="label">Berlin weather</div><h2>Clouds clearing later</h2><p class="description">Sun around 3 pm · High 16°</p></div>
+          <strong class="temperature">14°</strong>
+        </div>
+      </article>
+      <article class="card event" data-day="2024-10-12" data-posted="1100" data-rank="3">
+        <div class="card-body card-row">
+          <div><div class="label">25 October · 20:00</div><h2>Lantern House Sessions</h2><p class="description">Jazz and electronics in Kreuzberg</p></div>
+          <strong class="price">€18</strong>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-12" data-posted="1200" data-rank="4">
+        <div class="card-body card-row">
+          <div><div class="label">Weekly snapshot</div><h2>Global index</h2><p class="description">Most of the gain came on Friday.</p></div>
+          <strong class="gain">+0.8%</strong>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-12" data-posted="1015" data-rank="5">
+        <div class="card-body">
+          <div class="label">Common Ground · 4 min</div>
+          <h2>One more season for the community garden</h2>
+          <p class="description">Neighbours made room for six new plots and a bench under the plum tree.</p>
+        </div>
+      </article>
+      <article class="card event" data-day="2024-10-12" data-posted="1145" data-rank="6">
+        <div class="card-body card-row">
+          <div><div class="label">13 October · 15:00</div><h2>Sunday listening room</h2><p class="description">Record selections and coffee in Wedding</p></div>
+          <strong class="price">Free</strong>
+        </div>
+      </article>
+      <article class="card weather" data-day="2024-10-12" data-posted="0815" data-rank="7">
+        <div class="card-body card-row">
+          <div><div class="label">Berlin · Tomorrow</div><h2>Bright before lunch</h2><p class="description">Cloud and a breeze by late afternoon</p></div>
+          <strong class="temperature">16°</strong>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-12" data-posted="0900" data-rank="8">
+        <div class="card-body">
+          <div class="label">Field Notes · 5 min</div>
+          <h2>The repair café that started with a kettle</h2>
+          <p class="description">A Saturday swap of spare parts and know-how has become a regular neighbourhood fixture.</p>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-12" data-posted="1215" data-rank="9">
+        <div class="card-body card-row">
+          <div><div class="label">Currency snapshot</div><h2>Euro to US dollar</h2><p class="description">Little movement over the past week.</p></div>
+          <strong class="gain">1.09</strong>
+        </div>
+      </article>
+      <article class="card event" data-day="2024-10-12" data-posted="1045" data-rank="10">
+        <div class="card-body card-row">
+          <div><div class="label">20 October · 11:00</div><h2>Small Press Market</h2><p class="description">Zines and illustrated books in Moabit</p></div>
+          <strong class="price">Free</strong>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-12" data-posted="1205" data-rank="11">
+        <div class="card-body">
+          <div class="label">The Local Review · 3 min</div>
+          <h2>A shorter walk to the canal</h2>
+          <p class="description">A new footbridge links the towpath with the Saturday market.</p>
+        </div>
+      </article>
+      <article class="card event" data-day="2024-10-12" data-posted="1110" data-rank="12">
+        <div class="card-body card-row">
+          <div><div class="label">26 October · 19:30</div><h2>Late show at the Greenhouse</h2><p class="description">A string trio and projected film in Pankow</p></div>
+          <strong class="price">€12</strong>
+        </div>
+      </article>
+
+      <article class="card" data-day="2024-10-11" data-posted="1000" data-rank="1" hidden>
+        <div class="card-body">
+          <div class="label">Common Ground · 4 min</div>
+          <h2>A library with room to stay</h2>
+          <p class="description">An old reading room gets a workshop and a table big enough to share.</p>
+        </div>
+      </article>
+      <article class="card weather" data-day="2024-10-11" data-posted="0730" data-rank="2" hidden>
+        <div class="card-body card-row">
+          <div><div class="label">Berlin weather</div><h2>Rain after lunch</h2><p class="description">Dry again by early evening</p></div>
+          <strong class="temperature">12°</strong>
+        </div>
+      </article>
+      <article class="card event" data-day="2024-10-10" data-posted="0830" data-rank="1" hidden>
+        <div class="card-body card-row">
+          <div><div class="label">19 October · 19:30</div><h2>Night at the Print Room</h2><p class="description">Printmaking and music in Neukölln</p></div>
+          <strong class="price">€10</strong>
+        </div>
+      </article>
+      <article class="card" data-day="2024-10-10" data-posted="1200" data-rank="2" hidden>
+        <div class="card-body card-row">
+          <div><div class="label">Market snapshot</div><h2>Global index</h2><p class="description">A quiet session.</p></div>
+          <strong class="gain">+0.2%</strong>
+        </div>
+      </article>
+    </section>
+    <footer>All stories, events and figures are fictional.</footer>
+  </main>
+
+  <dialog id="history" aria-labelledby="history-title">
+    <div class="dialog-header">
+      <h2 id="history-title">Feed history</h2>
+      <form method="dialog"><button class="close" type="submit">Close</button></form>
+    </div>
+    <div class="date-list">
+      <button type="button" class="date-option" data-date="2024-10-12" aria-current="date"><b>Saturday, 12 October</b><span>Today</span></button>
+      <button type="button" class="date-option" data-date="2024-10-11"><b>Friday, 11 October</b><span>2 updates</span></button>
+      <button type="button" class="date-option" data-date="2024-10-10"><b>Thursday, 10 October</b><span>2 updates</span></button>
+    </div>
+  </dialog>
+
+  <script>
+    const today = '2024-10-12';
+    const feedDate = document.querySelector('#feed-date');
+    const historyDialog = document.querySelector('#history');
+    const historyButton = document.querySelector('#open-history');
+    const backButton = document.querySelector('#back-today');
+    const count = document.querySelector('#update-count');
+    const sort = document.querySelector('#sort');
+    const stream = document.querySelector('#stream');
+    const cards = [...stream.querySelectorAll('article')];
+    const dates = [...historyDialog.querySelectorAll('[data-date]')];
+    const ordering = {
+      recommended: (first, second) => first.dataset.rank - second.dataset.rank,
+      newest: (first, second) => second.dataset.posted.localeCompare(first.dataset.posted),
+      oldest: (first, second) => first.dataset.posted.localeCompare(second.dataset.posted)
+    };
+    let activeDay = today;
+
+    function updateFeed() {
+      const visibleCards = cards.filter(card => card.dataset.day === activeDay);
+      cards.forEach(card => { card.hidden = card.dataset.day !== activeDay; });
+      stream.append(...visibleCards.sort(ordering[sort.value]));
+      count.textContent = visibleCards.length + ' updates';
+    }
+
+    function showDate(dateButton) {
+      activeDay = dateButton.dataset.date;
+      feedDate.dateTime = activeDay;
+      feedDate.textContent = dateButton.querySelector('b').textContent;
+      dates.forEach(button => button.removeAttribute('aria-current'));
+      dateButton.setAttribute('aria-current', 'date');
+      backButton.hidden = activeDay === today;
+      updateFeed();
+      window.scrollTo(0, 0);
+    }
+
+    historyButton.addEventListener('click', () => historyDialog.showModal());
+    dates.forEach(button => button.addEventListener('click', () => {
+      historyDialog.close();
+      showDate(button);
+    }));
+    backButton.addEventListener('click', () => {
+      showDate(dates[0]);
+      historyButton.focus();
+    });
+    sort.addEventListener('change', updateFeed);
+  </script>
+</body>
+</html>

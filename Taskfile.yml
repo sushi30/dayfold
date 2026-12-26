@@ -1,0 +1,30 @@
+version: '3'
+
+tasks:
+  generate:
+    desc: Generate Go record proxies and TypeScript types from PocketBase migrations
+    dir: backend
+    cmds:
+      - go run ./cmd/pbtypes
+
+  dev:
+    desc: Start PocketBase and its admin UI on localhost
+    deps: [generate]
+    dir: backend
+    cmds:
+      - go run . serve --http=127.0.0.1:8090 --dir=./pb_data
+
+  build:
+    desc: Build the Dayfold server and MCP command into bin/dayfold
+    deps: [generate]
+    dir: backend
+    cmds:
+      - go build -o ../bin/dayfold .
+
+  check:
+    desc: Generate types and check the backend
+    deps: [generate]
+    dir: backend
+    cmds:
+      - go test ./...
+      - go vet ./...

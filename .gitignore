@@ -1,0 +1,5 @@
+/.task/
+/bin/
+/backend/pb_data/
+/backend/internal/pbmodels/feed_items.gen.go
+/frontend/src/api/generated/feed-items.ts

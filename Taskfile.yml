@@ -8,11 +8,11 @@ tasks:
       - go run ./cmd/pbtypes
 
   dev:
-    desc: Start PocketBase and its admin UI on localhost
+    desc: Serve the feed prototype and PocketBase admin on localhost
     deps: [generate]
     dir: backend
     cmds:
-      - go run . serve --http=127.0.0.1:8090 --dir=./pb_data
+      - go run . serve --http=127.0.0.1:8090 --dir=./pb_data --prototype=../index.html
 
   build:
     desc: Build the Dayfold server and MCP command into bin/dayfold

@@ -2,7 +2,7 @@
 
 A mobile-first personal feed for reading, weather, local events, and market updates.
 
-Open `index.html` in a browser to try the prototype. It runs offline with fictional content. The demo has 12 cards for today and two earlier days in History.
+Run `task dev` and open [Dayfold](http://127.0.0.1:8090/). You can also open `index.html` directly for an offline preview. Both use the same fictional feed with 12 cards for today and two earlier days in History.
 
 ## Feed behavior
 
@@ -33,7 +33,7 @@ Dayfold uses Go 1.27.2 and PocketBase 0.42.3, the same backend versions as Inten
 | Command | What it does |
 | --- | --- |
 | `task generate` | Apply the migrations to a temporary SQLite database and generate the Go record proxy and TypeScript record type. |
-| `task dev` | Start PocketBase at `http://127.0.0.1:8090`. |
+| `task dev` | Serve the feed preview at `http://127.0.0.1:8090/` and the PocketBase dashboard at `/_/`. |
 | `task build` | Generate types and build `bin/dayfold`. |
 | `task check` | Generate types, run Go tests, and run Go vet. |
 
@@ -60,3 +60,16 @@ Build the app with `task build`, then configure a local MCP client to launch the
 - `get_feed_item` returns the card with the supplied `id`.
 
 The MCP process needs local access to the database file. It can read every feed item in that database, so configure it only in clients you trust with the feed.
+
+## Public source plan
+
+Start with credential-free HTTPS URLs. Poll each source on its own schedule and send conditional requests when the source provides an ETag or Last-Modified header.
+
+| Use case | Input format |
+| --- | --- |
+| News | RSS or Atom |
+| Weather | JSON |
+| Finance | JSON, with CSV if a chosen source needs it |
+| Concerts | iCalendar, RSS, or JSON |
+
+Use the source's item ID to deduplicate articles and event occurrences. For weather and market snapshots, use a stable daily key so each poll updates the day's card. Keep an item's added time separate from its publication, forecast, or event time.
